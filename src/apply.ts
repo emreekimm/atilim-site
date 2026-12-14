@@ -72,12 +72,9 @@ const DIVISION_COPY: Record<Division, {
 function getDivisionFromQuery(): Division {
   const p = new URLSearchParams(window.location.search);
   const raw = (p.get("division") || "yougain").toLowerCase();
+  if (raw === "promo") return "promotional";
   if (raw === "industrial" || raw === "promotional" || raw === "solar" || raw === "yougain") return raw;
   return "yougain";
-}
-
-function escapeHtml(s: string) {
-  return s.replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]!));
 }
 
 export function mountApply(app: HTMLElement) {
@@ -88,7 +85,7 @@ export function mountApply(app: HTMLElement) {
     <div class="apply_page">
       <div class="container">
         <div class="apply_header">
-          <a class="apply_back" href="/#divisions">← Back</a>
+          <a class="apply_back" href="./#divisions">← Back</a>
           <h1 class="apply_title">${copy.title}</h1>
           <p class="apply_subtitle">${copy.subtitle}</p>
         </div>
@@ -101,17 +98,6 @@ export function mountApply(app: HTMLElement) {
             <h3>Targets</h3>
             ${copy.targetsHtml}
 
-            <div class="apply_maprow">
-              <div class="apply_mapbox">
-                <div class="apply_maplabel">Europe</div>
-                <div class="apply_mapfake">Map placeholder</div>
-              </div>
-              <div class="apply_mapbox">
-                <div class="apply_maplabel">Africa</div>
-                <div class="apply_mapfake">Map placeholder</div>
-              </div>
-            </div>
-
             <p class="apply_small">
               Contact: <a href="mailto:info@atilim.ge">info@atilim.ge</a>
             </p>
@@ -120,13 +106,8 @@ export function mountApply(app: HTMLElement) {
           <div class="apply_card">
             <h2>Application Form</h2>
 
-            <form class="apply_form" name="distributor-application" method="POST" data-netlify="true" netlify-honeypot="bot-field">
-              <input type="hidden" name="form-name" value="distributor-application" />
-              <input type="hidden" name="division" value="${escapeHtml(division)}" />
-
-              <p class="hidden">
-                <label>Don’t fill this out: <input name="bot-field" /></label>
-              </p>
+            <p>This form opens an email draft. Review it and send it from your email app.</p>
+            <form class="apply_form" name="distributor-application">
 
               <div class="field">
                 <label>Company name</label>
@@ -197,7 +178,7 @@ export function mountApply(app: HTMLElement) {
                 <textarea name="message" rows="5" placeholder="Tell us what you can do (coverage, stock, customers, engineering, etc.)"></textarea>
               </div>
 
-              <button class="apply_submit" type="submit">${copy.roleLabel}</button>
+              <button class="apply_submit" type="submit">Prepare application email</button>
               <div class="apply_status" aria-live="polite"></div>
             </form>
           </div>
@@ -206,30 +187,24 @@ export function mountApply(app: HTMLElement) {
     </div>
   `;
 
-  // Netlify AJAX submit (sayfa yenilenmeden gönderir)
-  const form = app.querySelector("form") as HTMLFormElement;
-  const status = app.querySelector(".apply_status") as HTMLDivElement;
-
-  form.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    status.textContent = "Submitting…";
-
-    try {
-      const formData = new FormData(form);
-      const body = new URLSearchParams(formData as any).toString();
-
-      const res = await fetch("/", {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body
-      });
-
-      if (!res.ok) throw new Error("Network error");
-
-      status.textContent = "Thank you! Your application has been received.";
-      form.reset();
-    } catch {
-      status.textContent = "Sorry — submission failed. Please try again or email info@atilim.ge.";
-    }
+  const form = app.querySelector<HTMLFormElement>(".apply_form")!;
+  const status = app.querySelector<HTMLDivElement>(".apply_status")!;
+  const labels = {
+    company: "Company name", country: "Country", africa_region: "Region",
+    contact_person: "Contact person", role: "Role", email: "Email",
+    phone: "Phone", website: "Website", years: "Years in business",
+    team_size: "Team size", portfolio: "Portfolio", message: "Message",
+  } as const;
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const fields = new FormData(form);
+    const body = Object.entries(labels)
+      .map(([key, label]) => [label, String(fields.get(key) ?? "").trim()])
+      .filter(([, value]) => value)
+      .map(([label, value]) => `${label}: ${value}`)
+      .join("\r\n");
+    const subject = encodeURIComponent(copy.title);
+    status.textContent = "Send the draft from your email app to complete your application.";
+    window.location.href = `mailto:info@atilim.ge?subject=${subject}&body=${encodeURIComponent(body)}`;
   });
 }

@@ -5,8 +5,7 @@ import { mountApply } from "./apply";
 const app = document.querySelector<HTMLDivElement>("#app");
 if (!app) throw new Error("#app bulunamadı");
 
-// /apply sayfası
-if (location.pathname === "/apply") {
+if (new URLSearchParams(location.search).has("division")) {
   mountApply(app);
 } else {
   app.innerHTML = `
@@ -58,7 +57,7 @@ if (location.pathname === "/apply") {
           <div class="card_links">
             <a class="card_link pressable_link" href="https://www.yougaingloves.com" target="_blank" rel="noopener">Visit brand site</a>
             <a class="card_link pressable_link" href="#" target="_blank" rel="noopener">Visit Amazon store</a>
-            <a class="card_link pressable_link" href="/apply?division=yougain">Become a Distributor</a>
+            <a class="card_link pressable_link" href="?division=yougain">Become a Distributor</a>
           </div>
         </div>
 
@@ -67,7 +66,7 @@ if (location.pathname === "/apply") {
           <p>Industrial belts, bearings, pulleys, taper bushes and couplings.</p>
           <div class="card_links">
             <a class="card_link pressable_link" href="https://scarulman.com.tr" target="_blank" rel="noopener">B2B catalog</a>
-            <a class="card_link pressable_link" href="/apply?division=industrial">Become a Distributor</a>
+            <a class="card_link pressable_link" href="?division=industrial">Become a Distributor</a>
           </div>
         </div>
 
@@ -77,7 +76,7 @@ if (location.pathname === "/apply") {
           <div class="card_links">
             <a class="card_link pressable_link" href="#" target="_blank" rel="noopener">Visit website</a>
             <a class="card_link pressable_link" href="https://amazon.example" target="_blank" rel="noopener">Visit Amazon store</a>
-            <a class="card_link pressable_link" href="/apply?division=promo">Become a Partner</a>
+            <a class="card_link pressable_link" href="?division=promotional">Become a Partner</a>
           </div>
         </div>
 
@@ -86,7 +85,7 @@ if (location.pathname === "/apply") {
           <p>Project development, engineering coordination and partner delivery.</p>
           <div class="card_links">
             <a class="card_link pressable_link" href="#" target="_blank" rel="noopener">Visit website</a>
-            <a class="card_link pressable_link" href="/apply?division=solar">Become a Representative</a>
+            <a class="card_link pressable_link" href="?division=solar">Become a Representative</a>
           </div>
         </div>
 
